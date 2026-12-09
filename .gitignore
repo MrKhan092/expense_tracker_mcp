@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Virtual environment
+.venv/
+
+# Local data (your expenses stay private)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+
+# Tools and OS
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.DS_Store
