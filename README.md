@@ -4,14 +4,28 @@ An [MCP](https://modelcontextprotocol.io) server for tracking personal expenses 
 
 > **Status:** in development.
 
+## Tools
+
+| Tool | What it does | Inputs |
+|------|--------------|--------|
+| `add_expense` | Saves a new expense | `date`, `amount`, `category`, `subcategory` (optional), `note` (optional) |
+| `list_expenses` | Lists expenses in a date range | `start_date`, `end_date` |
+| `summarize` | Totals by category | `start_date`, `end_date`, `category` (optional) |
+| `list_categories` | Shows categories and subcategories | none |
+| `add_category` | Adds a category or subcategory | `category`, `subcategory` (optional) |
+
+Dates use `YYYY-MM-DD`, and date ranges include both ends.
+
+**Resource:** `expense://categories` returns the contents of `categories.json`.
+
 ## Roadmap
 
 - [x] SQLite database setup
-- [ ] Add an expense
-- [ ] List expenses by date range
+- [x] Add an expense
+- [x] List expenses by date range
 - [ ] Update and delete expenses
-- [ ] Summaries by category
-- [ ] Category and subcategory list
+- [x] Summaries by category
+- [x] Category and subcategory list
 - [ ] Monthly budgets
 - [ ] Export to CSV
 
@@ -28,7 +42,8 @@ expense_tracker_mcp/
 ├── src/
 │   └── expense_tracker_mcp/
 │       ├── __init__.py
-│       └── server.py      # MCP server
+│       ├── server.py        # MCP server
+│       └── categories.json  # categories and subcategories
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -69,8 +84,9 @@ The database file `expenses.db` is created automatically next to `server.py`. It
 | subcategory | TEXT    | Optional               |
 | note        | TEXT    | Optional               |
 
-## Example prompts (once the tools are built)
+## Example prompts
 
 - "Add ₹250 for lunch today"
 - "Show my expenses for this month"
 - "How much did I spend on transport?"
+- "Add a category called pets with subcategory food"
