@@ -5,7 +5,10 @@ from datetime import date as Date
  
 from fastmcp import FastMCP
  
-DB_PATH = os.path.join(os.path.dirname(__file__), "expenses.db")
+DB_PATH = os.environ.get(
+    "DB_PATH",
+    os.path.join(os.path.dirname(__file__), "expenses.db"),
+)
 CATEGORIES_PATH = os.path.join(os.path.dirname(__file__), "categories.json")
  
 mcp = FastMCP("ExpenseTracker")
