@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for tracking personal expenses by chatting with an AI assistant such as Claude Desktop. Built with [FastMCP](https://gofastmcp.com) and SQLite.
 
-> **Status:** in development.
+> **Status:** in development. The server is deployed, but data is currently shared and stored on a temporary disk (see [Limitations](#limitations)).
 
 ## Tools
 
@@ -26,6 +26,10 @@ Dates use `YYYY-MM-DD`, and date ranges include both ends.
 - [ ] Update and delete expenses
 - [x] Summaries by category
 - [x] Category and subcategory list
+- [x] Deploy as a remote server
+- [ ] Permanent database (PostgreSQL, e.g. Supabase or Neon)
+- [ ] Login (OAuth) so each user has their own account
+- [ ] Per-user data (`user_id` on every expense)
 - [ ] Monthly budgets
 - [ ] Export to CSV
 
@@ -71,9 +75,37 @@ Install in Claude Desktop, then restart the app:
 uv run fastmcp install claude-desktop src/expense_tracker_mcp/server.py
 ```
 
+## Deployment
+
+The server is deployed on [FastMCP Cloud](https://fastmcp.app) from this repository.
+
+| Setting | Value |
+|---------|-------|
+| Entrypoint | `src/expense_tracker_mcp/server.py:mcp` |
+| Server URL | `https://track-exp.fastmcp.app/mcp` |
+| Environment variable | `DB_PATH=/tmp/expenses.db` |
+
+The `mcp.run(...)` line at the bottom of `server.py` is only used for local runs. The platform starts the server itself.
+
+To run it over HTTP locally:
+
+```bash
+uv run python src/expense_tracker_mcp/server.py
+```
+
+The server will be at `http://localhost:8000/mcp` if `server.py` ends with `mcp.run(transport="http", host="127.0.0.1", port=8000)`.
+
+## Connect to Claude
+
+1. Open Claude and go to **Settings → Connectors**.
+2. Add a custom connector with the server URL `https://track-exp.fastmcp.app/mcp`.
+3. Start a chat and try: "Add ₹250 for food today".
+
 ## Database
 
-The database file `expenses.db` is created automatically next to `server.py`. It is ignored by Git.
+The database file `expenses.db` is created automatically when the server starts. It is ignored by Git, so your spending data is never pushed.
+
+By default it is created next to `server.py`. Set the `DB_PATH` environment variable to store it somewhere else.
 
 | Column      | Type    | Description            |
 |-------------|---------|------------------------|
@@ -90,3 +122,10 @@ The database file `expenses.db` is created automatically next to `server.py`. It
 - "Show my expenses for this month"
 - "How much did I spend on transport?"
 - "Add a category called pets with subcategory food"
+
+## Limitations
+
+- **Shared data:** there is no login yet, so everyone who connects to the server uses the same database.
+- **Temporary storage:** on the cloud, `expenses.db` is stored on a temporary disk and may be deleted when the server restarts or redeploys.
+
+Both are planned fixes: a PostgreSQL database, OAuth login and a `user_id` on every expense.
